@@ -1,0 +1,60 @@
+# DAPO training hyperparameters. All values consumed via a Pydantic model;
+# field names here must match training.dapo_trainer.TrainConfig.
+
+# Base model + dataset
+model_id: "Qwen/Qwen2.5-1.5B"   # HuggingFace model ID
+dataset: "gsm8k"                 # one of: gsm8k, math, openhermes
+
+# Optimization — defaults tuned for an 8GB GPU (e.g. RTX 5070).
+# Real signal still comes from G > 1; we keep G=4 (DAPO needs >1) and
+# recover throughput via gradient_accumulation_steps.
+learning_rate: 1.0e-6            # peak LR after warmup
+batch_size: 1                    # prompts per optimizer step (pre-rollout)
+rollouts_per_prompt: 4           # G — drop from 8 → 4 to halve KV-cache use
+gradient_accumulation_steps: 8   # restores effective batch * G ≈ 32
+max_steps: 2000                  # total optimizer steps
+warmup_steps: 100                # linear warmup before cosine decay
+
+# DAPO-specific
+clip_low: 0.2                    # lower clip epsilon (ε_l) for the ratio r_t
+clip_high: 0.28                  # upper clip epsilon (ε_h); MUST differ from clip_low
+entropy_coeff: 0.001             # β — coefficient on policy output entropy bonus
+kl_coeff: 0.0                    # token-level KL vs reference model; 0 disables
+
+# Generation — KV cache scales linearly with this; biggest VRAM dial.
+max_new_tokens: 256              # 512 → 256 cuts gen-time KV cache in half
+temperature: 1.0                 # sampling temperature during rollouts
+top_p: 0.95                      # mild nucleus filter, keeps tails out of cache
+
+# Reward
+reward_type: "exact_match"       # one of: exact_match, format, combined
+
+# Checkpointing + evaluation
+save_every: 200                  # optimizer steps between checkpoint+eval
+eval_subset_size: 100            # smaller eval to keep wall-clock low on 8GB
+
+# Entropy instrumentation
+entropy_capture_every: 100       # optimizer steps between entropy snapshots
+
+# Reproducibility
+seed: 42                         # seeded: python/random, numpy, torch
+output_dir: "runs"               # root directory for all run artifacts
+run_name: null                   # null → auto-generate from timestamp
+
+# Runtime
+quantize: true                   # 4-bit bnb quantization for base + reference
+device: "cuda"                   # training device; CPU is not supported
+
+# Memory-efficiency dials (8GB-class GPUs need all of these on)
+gradient_checkpointing: true     # ~3-4× drop in activation memory
+use_lora: true                   # train a LoRA adapter instead of full weights
+lora_r: 16                       # LoRA rank
+lora_alpha: 32
+lora_dropout: 0.05
+lora_target_modules:             # Qwen2 attention proj layers
+  - q_proj
+  - k_proj
+  - v_proj
+  - o_proj
+optim: "paged_adamw_8bit"        # bnb paged optimizer; offloads optim state on OOM
+max_prompt_length: 384           # truncate prompt tokenization to bound seq_len

@@ -1,0 +1,24 @@
+# Entropy instrumentation settings. Values consumed via a Pydantic model;
+# field names here must match entropy.aggregator.EntropyConfig.
+
+# Probe set used for entropy snapshots
+# A snapshot materializes [B, H, T, T] attention per layer — quadratic in T.
+# 8GB-friendly defaults: 16 examples × 192 tokens, processed in micro-batches.
+probe_set_size: 16               # 64 → 16: probe is the second-biggest VRAM hog
+probe_batch_size: 2              # micro-batch within the snapshot pass
+probe_split: "test"              # GSM8K split to sample probes from
+probe_seed: 1337                 # seed for probe set selection (held out, fixed)
+
+# Capture behavior
+prompt_only: false               # if true, compute entropy only over prompt tokens
+mask_padding: true               # exclude padding tokens from aggregation
+epsilon: 1.0e-9                  # numerical stability term inside log()
+
+# Aggregation
+aggregate_heads: false           # NEVER aggregate heads at capture time (§7.4)
+max_token_positions: 192         # cap on sequence length for snapshots (8GB)
+
+# Output
+snapshot_subdir: "entropy_snapshots"  # relative to run output dir
+parquet_compression: "zstd"      # pyarrow compression codec
+log_to_wandb: true               # if true, log layer-level summary to W&B

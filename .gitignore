@@ -1,2 +1,155 @@
+# --- Project docs you've chosen not to publish ---
 CLAUDE.md
 PRD.md
+
+# --- Secrets / credentials (never commit these) ---
+.env
+.env.*
+*.env
+.envrc
+secrets.yaml
+secrets.yml
+secrets.json
+credentials.json
+credentials.yaml
+service-account*.json
+*.pem
+*.key
+*_rsa
+*_dsa
+*_ed25519
+*_ecdsa
+.netrc
+_netrc
+.huggingface/
+hf_token
+HF_TOKEN
+.wandb_api_key
+.aws/
+.config/gcloud/
+
+# --- W&B local run state (regenerated on every launch) ---
+wandb/
+wandb-summary.json
+wandb-metadata.json
+
+# --- Run outputs (large, regenerated, never useful in source control) ---
+runs/
+checkpoints/
+outputs/
+logs/
+*.log
+
+# --- Datasets, model weights, caches ---
+data/cache/
+data/raw/
+data/processed/
+*.parquet
+*.arrow
+*.bin
+*.safetensors
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.gguf
+
+# --- HuggingFace + torch caches that sometimes get linked locally ---
+.cache/
+.hf_cache/
+huggingface_hub/
+transformers_cache/
+
+# --- Generated visualizations ---
+*.gif
+*.mp4
+viz_out/
+figures/
+
+# --- Python build / packaging artifacts ---
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# --- Virtual environments ---
+.venv/
+venv/
+env/
+ENV/
+.venv*/
+.python-version
+
+# --- Testing / coverage ---
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+htmlcov/
+
+# --- Type checkers / linters ---
+.mypy_cache/
+.dmypy.json
+.pyre/
+.pytype/
+.ruff_cache/
+
+# --- Notebooks: keep .ipynb tracked, drop checkpoints ---
+.ipynb_checkpoints/
+*.nbconvert.ipynb
+
+# --- Editor / IDE ---
+.idea/
+.vscode/
+*.code-workspace
+*.swp
+*.swo
+*~
+.spyderproject
+.spyproject
+.ropeproject
+
+# --- OS junk ---
+.DS_Store
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+ehthumbs.db
+ehthumbs_vista.db
+*.lnk
+
+# --- Misc temporary ---
+tmp/
+temp/
+*.tmp
+*.bak
+*.old
+*.orig
+*.rej
